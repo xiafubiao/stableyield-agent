@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(uuid())
+  walletAddress     String   @unique
+  createdAt         DateTime @default(now())
+  riskProfile       String   @default("moderate") // conservative | moderate | aggressive
+  notificationPrefs Json     @default("{}")
+  updatedAt         DateTime @updatedAt
+
+  holdingsSnapshots HoldingsSnapshot[]
+  recommendations   Recommendation[]
+  executions        Execution[]
+  strategies        Strategy[]
+}
+
+model HoldingsSnapshot {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  timestamp    DateTime @default(now())
+  chainId      Int
+  tokenAddress String
+  protocol     String
+  amountUsd    Decimal
+  apy          Decimal
+
+  @@index([userId, timestamp])
+}
+
+model Recommendation {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  fromPool    Json
+  toPool      Json
+  costs       Json
+  analysis    Json
+  status      String   @default("PENDING") // PENDING | ACCEPTED | REJECTED | EXPIRED
+  executedAt  DateTime?
+  expiresAt   DateTime
+  execution   Execution?
+
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+model Execution {
+  id              String    @id @default(uuid())
+  recommendationId String    @unique
+  recommendation   Recommendation @relation(fields: [recommendationId], references: [id])
+  txHash          String?
+  status          String    @default("PENDING") // PENDING | SUCCESS | FAILED
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+  actualCosts     Json?
+  errorMessage    String?
+
+  @@index([status])
+}
+
+model Strategy {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  name            String
+  conditions      Json
+  action          String   // notify_only | auto_execute
+  autoApproveLimit Decimal?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, isActive])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   // opportunity | alert | confirm | success | failure | weekly
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}

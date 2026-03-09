@@ -1,0 +1,25 @@
+{
+  "name": "stableyield-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stablecoin Cross-Chain Yield Optimizer AI Agent",
+  "scripts": {
+    "dev": "concurrently \"pnpm dev:api\" \"pnpm dev:web\"",
+    "dev:api": "pnpm --filter @stableyield/api dev",
+    "dev:web": "pnpm --filter @stableyield/web dev",
+    "build": "pnpm build:api && pnpm build:web",
+    "build:api": "pnpm --filter @stableyield/api build",
+    "build:web": "pnpm --filter @stableyield/web build",
+    "start": "pnpm --filter @stableyield/api start",
+    "db:generate": "pnpm --filter @stableyield/api prisma generate",
+    "db:migrate": "pnpm --filter @stableyield/api prisma migrate dev",
+    "db:seed": "pnpm --filter @stableyield/api prisma db seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
